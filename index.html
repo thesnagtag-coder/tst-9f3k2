@@ -3,6 +3,15 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="manifest" href="manifest.json" data-app>
+<meta name="theme-color" content="#2b2116" data-app>
+<meta name="mobile-web-app-capable" content="yes" data-app>
+<meta name="apple-mobile-web-app-capable" content="yes" data-app>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" data-app>
+<meta name="apple-mobile-web-app-title" content="Life &amp; Legacy" data-app>
+<link rel="icon" href="icon-192.png" data-app>
+<link rel="apple-touch-icon" href="apple-touch-icon.png" data-app>
+
 <title>Life & Legacy Vault</title>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,380..600;9..144,700&family=Public+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -1814,6 +1823,36 @@ select.form-control {
   #app-watermark .wm-left, #app-watermark .wm-logo, #app-watermark .wm-license, #app-watermark .wm-right { color: #333 !important; }
 }
 
+
+/* ===== Full PDF report (2026-12-01) ===== */
+#llReport{display:none}
+@media print{
+  #app-watermark{display:none !important}
+  body.print-report > *:not(#llReport){display:none !important}
+  body.print-report #llReport{display:block !important}
+}
+@page{size:A4;margin:16mm 14mm 18mm 14mm;@bottom-center{content:"Page " counter(page) " of " counter(pages);font:9pt 'Public Sans',Arial,sans-serif;color:#8b7a64}}
+#llReport{font-family:'Public Sans',Arial,sans-serif;color:#1c1a17;font-size:10.5pt;line-height:1.45}
+#llReport .rp-cover{min-height:240mm;display:flex;flex-direction:column;justify-content:center;break-after:page;border-left:6px solid #b5673b;padding-left:12mm}
+#llReport .rp-kicker{font-size:9pt;letter-spacing:.14em;text-transform:uppercase;color:#8f5030;font-weight:700}
+#llReport .rp-cover h1{font-family:'Fraunces',Georgia,serif;font-size:30pt;margin:4mm 0 2mm;color:#2b2116}
+#llReport .rp-cover p{margin:1mm 0;color:#4e4a44}
+#llReport .rp-warn{margin-top:10mm;padding:4mm 5mm;background:#fbf3ec;border:1px solid #e7c4a8;border-radius:3mm;font-size:9.5pt;max-width:140mm}
+#llReport .rp-toc{break-after:page}
+#llReport h2{font-family:'Fraunces',Georgia,serif;color:#2b2116;font-size:16pt;margin:0 0 4mm;padding-bottom:2mm;border-bottom:2px solid #b5673b;break-after:avoid}
+#llReport .rp-mod{margin-top:8mm}
+#llReport .rp-mod h2{break-after:avoid}
+#llReport table{width:100%;border-collapse:collapse;font-size:10pt}
+#llReport .rp-toc td{padding:2mm 0;border-bottom:1px dotted #c6b49c}
+#llReport .rp-toc td:last-child{text-align:right;color:#6e6860;white-space:nowrap}
+#llReport .rp-card{break-inside:avoid;page-break-inside:avoid;border:1px solid #d3cfc8;border-radius:2.5mm;margin:0 0 4mm;overflow:hidden}
+#llReport .rp-card h3{margin:0;padding:2.2mm 4mm;background:#f6f0e4;color:#2b2116;font-size:11pt;border-bottom:1px solid #e3d6c0}
+#llReport .rp-card .rp-sec{padding:1.6mm 4mm 0;font-size:8pt;letter-spacing:.1em;text-transform:uppercase;color:#8f5030;font-weight:700}
+#llReport .rp-card dl{display:grid;grid-template-columns:42mm 1fr;gap:1.2mm 4mm;margin:0;padding:2mm 4mm 3mm}
+#llReport .rp-card dt{color:#6e6860}
+#llReport .rp-card dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+#llReport .rp-empty{color:#908a80;font-style:italic}
+#llReport .rp-foot{margin-top:8mm;font-size:8.5pt;color:#908a80;border-top:1px solid #e8e6e1;padding-top:2mm}
 </style>
 </head>
 <body>
@@ -3322,8 +3361,8 @@ window.addEventListener('load', () => openManSec('s1'));
       <button class="btn-header-action gold" onclick="openBackupModal()" title="Backup">
         💾 <span>Backup</span>
       </button>
-      <button class="btn-header-action" onclick="printReport()" title="Print Report">
-        🖨️ <span>Print</span>
+      <button class="btn-header-action" onclick="printReport()" title="Print the full record, or save it as a PDF">
+        🖨️ <span>Print / PDF</span>
       </button>
     </div>
   </header>
@@ -3833,7 +3872,10 @@ window.addEventListener('load', () => openManSec('s1'));
         </div>
       </div>
 
-      <h4 style="font-family:var(--font-display); color:var(--navy-800); margin-bottom:12px; font-size:1rem;">Where do you want to save?</h4>
+      <div id="llShareFamily" style="margin-bottom:20px;"><h4 style="font-family:var(--font-display); color:var(--navy-800); margin-bottom:6px; font-size:1rem;">Share with family</h4>
+<p style="font-size:0.8rem; color:var(--gray-500); margin:0 0 10px;">Your family can open it on their own phone or computer, already filled in. Their changes save on their device. To share changes back, send a new copy or backup.</p>
+<div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px;"><div style="background:var(--gray-50); border:1px solid var(--gray-200); border-radius:var(--radius-lg); padding:14px; cursor:pointer;" role="button" tabindex="0" onclick="shareBackup()" onkeydown="if(event.key==='Enter')this.click()"><div style="font-size:1.4rem; margin-bottom:6px;">📤</div><div style="font-weight:700; font-size:0.88rem; color:var(--navy-800); margin-bottom:3px;">Share backup</div><div style="font-size:0.75rem; color:var(--gray-500);">On a phone: pick Gmail, Google Drive or WhatsApp. Others restore it with Open backup.</div></div><div style="background:var(--gray-50); border:1px solid var(--gray-200); border-radius:var(--radius-lg); padding:14px; cursor:pointer;" role="button" tabindex="0" onclick="sendFilledCopy()" onkeydown="if(event.key==='Enter')this.click()"><div style="font-size:1.4rem; margin-bottom:6px;">📄</div><div style="font-weight:700; font-size:0.88rem; color:var(--navy-800); margin-bottom:3px;">Send a filled copy</div><div style="font-size:0.75rem; color:var(--gray-500);">One file with everything filled in. Opens on Android phones and computers.</div></div><div style="background:var(--gray-50); border:1px solid var(--gray-200); border-radius:var(--radius-lg); padding:14px; cursor:pointer;" role="button" tabindex="0" onclick="sendIphoneZip()" onkeydown="if(event.key==='Enter')this.click()"><div style="font-size:1.4rem; margin-bottom:6px;">📱</div><div style="font-weight:700; font-size:0.88rem; color:var(--navy-800); margin-bottom:3px;">Send to iPhone (ZIP)</div><div style="font-size:0.75rem; color:var(--gray-500);">The filled copy plus simple iPhone steps inside.</div></div></div></div>
+<h4 style="font-family:var(--font-display); color:var(--navy-800); margin-bottom:12px; font-size:1rem;">Where do you want to save?</h4>
 
       <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:20px;">
         <div style="background:var(--gray-50); border:1px solid var(--gray-200); border-radius:var(--radius-lg); padding:14px; cursor:pointer; transition:all 0.2s;" onclick="exportJSON('downloads')" onmouseover="this.style.borderColor='var(--navy-300)'" onmouseout="this.style.borderColor='var(--gray-200)'">
@@ -3984,7 +4026,11 @@ window.addEventListener('load', () => openManSec('s1'));
 /* ============================================================
    DATA STORE
    ============================================================ */
-const STORE_KEY = 'llcc_v1';
+let STORE_KEY = 'llcc_v1';
+/* Filled copy (2026-12-01): a copy opened on another device keeps its own data, never mixes with that person's own file */
+var LL_FILLED=null;
+try{var _fd=document.getElementById('filledData');if(_fd){LL_FILLED=JSON.parse(_fd.textContent);STORE_KEY='llcc_v1_copy_'+LL_FILLED.copyId;
+  if(!localStorage.getItem(STORE_KEY)&&LL_FILLED.data){var _d=Object.assign({},LL_FILLED.data);delete _d._license;localStorage.setItem(STORE_KEY,JSON.stringify(_d));}}}catch(e){LL_FILLED=null;}
 
 const DEFAULT_DATA = {
   persons: [],
@@ -5921,9 +5967,125 @@ ${'═'.repeat(60)}
   toast('Family Recovery Package downloaded!', 'success');
 }
 
-function printReport() {
-  window.print();
+
+
+/* ===== Share with family (2026-12-01) ===== */
+var LL_SC="scr"+"ipt";
+var CRC=(function(){var t=[];for(var n=0;n<256;n++){var c=n;for(var k=0;k<8;k++)c=c&1?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0;}return t;})();
+function crc32(u){var c=0xFFFFFFFF;for(var i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0;}
+function makeZip(files){
+  var enc=new TextEncoder(),parts=[],central=[],off=0,d=new Date();
+  var tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate();
+  files.forEach(function(f){
+    var nm=enc.encode(f.name),data=f.data,crc=crc32(data),sz=data.length;
+    var h=new DataView(new ArrayBuffer(30));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);
+    h.setUint32(14,crc,true);h.setUint32(18,sz,true);h.setUint32(22,sz,true);h.setUint16(26,nm.length,true);h.setUint16(28,0,true);
+    parts.push(new Uint8Array(h.buffer),nm,data);
+    var c=new DataView(new ArrayBuffer(46));
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);
+    c.setUint32(16,crc,true);c.setUint32(20,sz,true);c.setUint32(24,sz,true);c.setUint16(28,nm.length,true);c.setUint16(30,0,true);c.setUint16(32,0,true);
+    c.setUint16(34,0,true);c.setUint16(36,0,true);c.setUint32(38,0,true);c.setUint32(42,off,true);
+    central.push(new Uint8Array(c.buffer),nm);
+    off+=30+nm.length+sz;
+  });
+  var cd=central.reduce(function(a,b){return a+b.length;},0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cd,true);e.setUint32(16,off,true);
+  return new Blob(parts.concat(central,[new Uint8Array(e.buffer)]),{type:"application/zip"});
 }
+
+function llDownload(blob,name){var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove();},1500);}
+function llWho(){var p=(DATA.persons||[]).filter(function(x){return x.relationship==='Myself';})[0]||(DATA.persons||[])[0];return p&&p.name?p.name:'';}
+function llFilledHTML(){
+  var src=window.__LLP;if(!src)throw new Error('source');
+  var payload={copyId:Date.now().toString(36)+Math.random().toString(36).slice(2,8),made:new Date().toISOString(),from:llWho(),data:buildExportData()};
+  var json=JSON.stringify(payload).replace(/</g,'\\u003c');
+  var old=new RegExp('<'+LL_SC+' type="application/json" id="filledData">[\\s\\S]*?</'+LL_SC+'>\\s*');
+  src=src.replace(old,'').replace(/<(?:link|meta)\b[^>]*\bdata-app\b[^>]*>\n?/g,'');
+  var i=src.indexOf('LIFE & LEGACY VAULT \u2014 script.js');i=i<0?-1:src.lastIndexOf('<'+LL_SC+'>',i);if(i<0)throw new Error('source');
+  return src.slice(0,i)+'<'+LL_SC+' type="application/json" id="filledData">'+json+'</'+LL_SC+'>\n'+src.slice(i);
+}
+function llCopyName(ext){var n=(llWho()||'family').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');return 'life-legacy-'+n+'-filled-copy-'+dateStamp()+ext;}
+function shareBackup(){
+  saveData();
+  var json=JSON.stringify(buildExportData(),null,2),name='life-legacy-backup-'+dateStamp()+'.json';
+  var file=null;try{file=new File([json],name,{type:'application/json'});}catch(e){}
+  if(file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    navigator.share({files:[file],title:'Life & Legacy backup'}).then(function(){toast('Backup shared.','success');}).catch(function(e){if(e&&e.name!=='AbortError')exportJSON('downloads');});
+  }else{exportJSON('downloads');toast('Backup saved. Upload it to your family Google Drive folder, or attach it to an email.','info');}
+}
+function sendFilledCopy(){
+  try{saveData();llDownload(new Blob([llFilledHTML()],{type:'text/html'}),llCopyName('.html'));toast('Filled copy saved. Send it on WhatsApp or email, or put it in the family Drive.','success');}
+  catch(e){toast('Could not make the filled copy here. Please share a backup file instead.','error');}
+}
+var LL_IPHONE=["How to open this file on an iPhone or iPad","",
+ "1. In WhatsApp or Mail, tap the ZIP file. Tap the Share icon (a box with an arrow pointing up) and choose Save to Files.",
+ "2. Open the Files app and tap the ZIP file. It opens into a folder.",
+ "3. Open the folder and tap the file that ends in .html.",
+ "4. If the buttons do not work, tap the Share icon and choose Open in Safari.",
+ "5. Everything is already filled in. Changes you make save only on that iPhone. Use Backup in the file to save a backup or a PDF.","",
+ "Do not use the file inside the WhatsApp preview. iPhones block the buttons there.",""].join("\r\n");
+function sendIphoneZip(){
+  try{saveData();var enc=new TextEncoder(),base=llCopyName('');
+    var z=makeZip([{name:base+'.html',data:enc.encode(llFilledHTML())},{name:'How to open on iPhone.txt',data:enc.encode(LL_IPHONE)}]);
+    llDownload(z,base+'-iPhone.zip');toast('iPhone ZIP saved. Send it on WhatsApp or email.','success');}
+  catch(e){toast('Could not make the ZIP here. Please share a backup file instead.','error');}
+}
+document.addEventListener('DOMContentLoaded',function(){
+  if(LL_FILLED){var dt='';try{dt=new Date(LL_FILLED.made).toLocaleDateString();}catch(e){}
+    setTimeout(function(){toast('Filled copy'+(LL_FILLED.from?' from '+LL_FILLED.from:'')+', made on '+dt+'. Changes save only on this device.','info');},800);}
+});
+/* ===== Full PDF report (2026-12-01): every section, every record, nothing cut across pages ===== */
+function rpEsc(v){return escHtml(String(v==null?'':v));}
+function rpVal(f,v){
+  if(v==null||v===''||(Array.isArray(v)&&!v.length))return '';
+  if(Array.isArray(v))v=v.join(', ');
+  if(typeof v==='boolean')v=v?'Yes':'No';
+  if(f.type==='date'){try{v=formatDate(v);}catch(e){}}
+  return String(v);
+}
+function buildFullReport(){
+  var keyToType={};Object.keys(TYPE_TO_KEY).forEach(function(t){keyToType[TYPE_TO_KEY[t]]=t;});
+  var people=(DATA.persons||[]);var who=people.length?people.map(function(p){return p.name;}).filter(Boolean).slice(0,4).join(', '):'';
+  var h='<div class="rp-cover"><div class="rp-kicker">Life &amp; Legacy Vault</div><h1>Family Record</h1>'
+   +(who?'<p><b>For:</b> '+rpEsc(who)+'</p>':'')
+   +'<p><b>Printed:</b> '+rpEsc(new Date().toLocaleDateString())+'</p>'
+   +'<div class="rp-warn"><b>Private.</b> This record says where important things are and what to do. Keep it somewhere safe, and destroy old copies safely when you print a new one.</div></div>';
+  var toc='<div class="rp-toc"><h2>Contents</h2><table>',body='';
+  MODULE_META.forEach(function(m){
+    var rows=(DATA[m.key]||[]),t=keyToType[m.key],cfg=FORM_CONFIG[t];
+    toc+='<tr><td>'+rpEsc(m.name)+'</td><td>'+(rows.length?rows.length+(rows.length===1?' record':' records'):'<span class="rp-empty">Not filled in yet</span>')+'</td></tr>';
+    if(!rows.length||!cfg)return;
+    body+='<section class="rp-mod"><h2>'+rpEsc(m.name)+'</h2>';
+    rows.forEach(function(r){
+      var title='',inner='',sec='',pend='';
+      cfg.fields.forEach(function(f,i){
+        if(f.section)sec=f.section;
+        var v=rpVal(f,r[f.key]);
+        if(i===0&&v){title=v;return;}
+        if(!v)return;
+        if(sec){if(pend)inner+='<dl>'+pend+'</dl>';pend='';inner+='<div class="rp-sec">'+rpEsc(sec)+'</div>';sec='';}
+        pend+='<dt>'+rpEsc(f.label)+'</dt><dd>'+rpEsc(v)+'</dd>';
+      });
+      if(pend)inner+='<dl>'+pend+'</dl>';
+      body+='<div class="rp-card"><h3>'+rpEsc(title||cfg.title)+'</h3>'+(inner||'<dl><dt></dt><dd class="rp-empty">No details yet</dd></dl>')+'</div>';
+    });
+    body+='</section>';
+  });
+  toc+='</table></div>';
+  var foot='<div class="rp-foot">Life &amp; Legacy Vault by The Snag Tag. An organiser, not legal, medical or financial advice.</div>';
+  var el=document.getElementById('llReport');if(!el){el=document.createElement('div');el.id='llReport';document.body.appendChild(el);}
+  el.innerHTML=h+toc+body+foot;
+}
+function printReport(){
+  try{saveData();}catch(e){}
+  buildFullReport();
+  document.body.classList.add('print-report');
+  toast('In the print window, choose "Save as PDF" to keep a PDF copy.','info');
+  setTimeout(function(){window.print();},350);
+}
+window.addEventListener('afterprint',function(){document.body.classList.remove('print-report');});
+
 
 /* ============================================================
    UTILITY FUNCTIONS
@@ -6140,4 +6302,6 @@ console.log('%cAll data stored locally. Use Ctrl+S (Cmd+S on Mac) to export a JS
 </script>
 <!-- ===== end Data Safety Notice ===== -->
 
+<script id="llPristine">window.__LLP="<!DOCTYPE html>\n"+document.documentElement.outerHTML;</script>
+<script>if("serviceWorker" in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
 </body></html>
