@@ -1125,6 +1125,11 @@ p { margin-bottom: 0; }
 .item-card-body {
   padding: var(--space-4) var(--space-5);
 }
+.item-card.is-folded .item-card-body{display:none}
+.item-card.is-folded .item-card-header{border-bottom:0}
+.fold-btn{min-width:56px;font-weight:600}
+.fold-bar{display:flex;justify-content:flex-end;gap:8px;margin:0 0 10px;grid-column:1/-1}
+@media print{.fold-btn,.fold-bar{display:none!important}.item-card.is-folded .item-card-body{display:block!important}}
 
 .item-name {
   font-weight: 700;
@@ -4371,9 +4376,48 @@ function metaItem(label, value, sensitive = false) {
   `;
 }
 
+
+/* Open / Hide for long lists (4 or more cards start hidden) */
+var LL_FOLD={};
+function llFoldSet(card,folded,auto){
+  card.classList.toggle('is-folded',folded);
+  var b=card.querySelector('.fold-btn');
+  if(b){var w=folded?'Open':'Hide';if(b.textContent!==w)b.textContent=w;b.setAttribute('aria-expanded',folded?'false':'true');if(!auto)LL_FOLD[b.getAttribute('data-fold')]=folded;}
+}
+function llFoldToggle(b){var c=b.closest('.item-card');if(c)llFoldSet(c,!c.classList.contains('is-folded'));}
+function llFoldAll(bar,folded){var p=bar.parentElement;p.querySelectorAll(':scope > .item-card').forEach(function(c){llFoldSet(c,folded);});}
+var llFoldBusy=false;
+function llFoldScan(){
+  if(llFoldBusy)return;llFoldBusy=true;
+  try{
+    var seen=new Set();
+    document.querySelectorAll('.fold-btn').forEach(function(b){
+      var c=b.closest('.item-card');if(!c||!c.parentElement)return;var p=c.parentElement;
+      if(!seen.has(p)){seen.add(p);
+        var n=p.querySelectorAll(':scope > .item-card').length,bar=p.querySelector(':scope > .fold-bar');
+        if(n>=4&&!bar){bar=document.createElement('div');bar.className='fold-bar';
+          bar.innerHTML='<button type="button" class="btn btn-ghost btn-sm" onclick="llFoldAll(this.parentElement,false)">Open all</button><button type="button" class="btn btn-ghost btn-sm" onclick="llFoldAll(this.parentElement,true)">Hide all</button>';
+          p.insertBefore(bar,p.firstChild);}
+        else if(n<4&&bar)bar.remove();
+        p.__foldLong=n>=4;
+      }
+      var k=b.getAttribute('data-fold');
+      llFoldSet(c,(k in LL_FOLD)?LL_FOLD[k]:!!p.__foldLong,true);
+    });
+  }finally{llFoldBusy=false;}
+}
+document.addEventListener('click',function(e){
+  var h=e.target.closest('.item-card-header');
+  if(!h||e.target.closest('button,a,input,select,textarea,label'))return;
+  var b=h.querySelector('.fold-btn');if(b)llFoldToggle(b);
+});
+try{new MutationObserver(function(){llFoldScan();}).observe(document.body,{childList:true,subtree:true});}catch(e){}
+document.addEventListener('DOMContentLoaded',llFoldScan);
+
 function itemCardActions(type, id) {
   return `
     <div class="item-actions">
+      <button class="btn btn-ghost btn-sm fold-btn" data-fold="${type}:${id}" onclick="llFoldToggle(this)" aria-expanded="true" title="Open or hide this card">Hide</button>
       <button class="btn btn-ghost btn-sm btn-icon-only" onclick="editItem('${type}','${id}')" title="Edit">✏️</button>
       <button class="btn btn-danger btn-sm btn-icon-only" onclick="confirmDelete('${type}','${id}')" title="Delete">🗑️</button>
     </div>
