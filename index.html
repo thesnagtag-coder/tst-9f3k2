@@ -3481,7 +3481,7 @@ window.addEventListener('load', () => openManSec('s1'));
             <button class="btn btn-primary" onclick="openModal('person')">👤 Add Family Member</button>
             <button class="btn btn-secondary" onclick="openModal('document')">📄 Add Document</button>
             <button class="btn btn-secondary" onclick="openModal('contact')">📞 Add Contact</button>
-            <button class="btn btn-secondary" onclick="window.print()">🖨️ Print Report</button>
+            <button class="btn btn-secondary" onclick="printReport()">🖨️ Print Report</button>
           </div>
 
           <!-- Completeness Progress -->
@@ -3920,7 +3920,7 @@ window.addEventListener('load', () => openManSec('s1'));
         <button class="btn btn-secondary" style="justify-content:flex-start; gap:10px; text-align:left;" onclick="exportRecoveryPackage()">
           🚨 <span><strong>Family Recovery Package</strong> — Readable text file for your executor or attorney</span>
         </button>
-        <button class="btn btn-secondary" style="justify-content:flex-start; gap:10px;" onclick="window.print()">
+        <button class="btn btn-secondary" style="justify-content:flex-start; gap:10px;" onclick="printReport()">
           🖨️ <span><strong>Print Report</strong> — Print all your data as a physical document</span>
         </button>
       </div>
@@ -6062,6 +6062,7 @@ function buildFullReport(){
       cfg.fields.forEach(function(f,i){
         if(f.section)sec=f.section;
         var v=rpVal(f,r[f.key]);
+        if(v&&(f.key==='password'||f.key==='securityA'))v='Not printed for safety. Open the app to see it.';
         if(i===0&&v){title=v;return;}
         if(!v)return;
         if(sec){if(pend)inner+='<dl>'+pend+'</dl>';pend='';inner+='<div class="rp-sec">'+rpEsc(sec)+'</div>';sec='';}
