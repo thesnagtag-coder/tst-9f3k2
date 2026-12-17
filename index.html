@@ -6468,4 +6468,164 @@ console.log('%cAll data stored locally. Use Ctrl+S (Cmd+S on Mac) to export a JS
 
 <script id="llPristine">window.__LLP="<!DOCTYPE html>\n"+document.documentElement.outerHTML;</script>
 <script>if("serviceWorker" in navigator&&window.isSecureContext&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register("sw.js").catch(function(){})}</script>
+<!-- Start / Finish bar (2026-12-17) -->
+<style id="llsync-bar">
+.llf-bar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:#EFF6F5;border:1px solid #BBD7D4;border-radius:14px;padding:10px 12px;margin:0 0 16px}
+.llf-bar .llf-who{font-weight:700;border:1px solid #93BEBA;background:#fff;color:#0B2E2B;border-radius:999px;padding:6px 12px;cursor:pointer;font-size:14px}
+.llf-bar .llf-status{flex:1 1 200px;font-size:14px;color:#13605B;min-width:0}
+.llf-bar .llf-status.warn{color:#A2400F;font-weight:700}
+.llf-bar button.llf-go{border:0;border-radius:10px;padding:10px 14px;font-weight:700;font-size:15px;cursor:pointer;color:#fff;background:#13605B}
+.llf-bar button.llf-fin{background:#E36A24}
+.llf-bar button.llf-fin.pulse{box-shadow:0 0 0 3px #F4A56E}
+.llf-bar a.llf-folder{font-size:14px;color:#13605B;font-weight:600}
+.llf-ov{position:fixed;inset:0;background:rgba(6,32,30,.45);display:flex;align-items:center;justify-content:center;z-index:99999;padding:16px}
+.llf-box{background:#fff;color:#0B2E2B;border-radius:16px;max-width:460px;width:100%;padding:20px;box-shadow:0 10px 40px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
+.llf-box h3{margin:0 0 10px;font-size:20px}
+.llf-box p{margin:8px 0;font-size:15px;line-height:1.5}
+.llf-box .llf-row{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid #DCEBE9;padding:7px 0;font-size:15px}
+.llf-box .llf-msg{border-radius:10px;padding:10px 12px;margin:12px 0;font-size:15px;font-weight:600}
+.llf-box .llf-msg.ok{background:#E8F5EE;color:#1E6B45}
+.llf-box .llf-msg.bad{background:#FDECEA;color:#9B2C1F}
+.llf-box .llf-msg.mid{background:#FFF4EC;color:#A2400F}
+.llf-box .llf-btns{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.llf-box .llf-btns button{border:0;border-radius:10px;padding:12px;font-weight:700;font-size:16px;cursor:pointer}
+.llf-b1{background:#13605B;color:#fff}.llf-b2{background:#E36A24;color:#fff}.llf-b3{background:#EFF6F5;color:#0B2E2B;border:1px solid #BBD7D4!important}
+.llf-in{width:100%;box-sizing:border-box;font-size:17px;padding:12px;border:1px solid #93BEBA;border-radius:10px;margin-top:6px}
+html[data-theme="dark"] .llf-in{background:#0F403C;color:#EFF6F5;border-color:#3F8A84}
+.llf-names{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.llf-names button{border:1px solid #93BEBA;background:#EFF6F5;color:#0B2E2B;border-radius:12px;padding:14px;font-size:17px;font-weight:700;cursor:pointer}
+html[data-theme="dark"] .llf-bar{background:#0F403C;border-color:#1E736D}
+html[data-theme="dark"] .llf-bar .llf-status{color:#BBD7D4}
+html[data-theme="dark"] .llf-bar .llf-status.warn{color:#F4A56E}
+html[data-theme="dark"] .llf-bar .llf-who{background:#0B2E2B;color:#EFF6F5;border-color:#3F8A84}
+html[data-theme="dark"] .llf-bar a.llf-folder{color:#93BEBA}
+html[data-theme="dark"] .llf-box{background:#0B2E2B;color:#EFF6F5}
+html[data-theme="dark"] .llf-box .llf-row{border-color:#1E736D}
+html[data-theme="dark"] .llf-names button,html[data-theme="dark"] .llf-b3{background:#0F403C;color:#EFF6F5}
+@media(max-width:600px){.llf-bar button.llf-go{flex:1 1 45%}.llf-bar .llf-status{flex-basis:100%;order:5}}
+</style>
+<input type="file" id="llsyncPick" accept=".json,application/json" style="display:none" onchange="importJSON(this)">
+<script>
+(function(){
+function ls(k,v){try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v);}catch(e){return ''}}
+function me(){return ls('llsync_me');}
+function mod(){return (typeof DATA!=="undefined"&&DATA&&DATA.meta&&DATA.meta.lastModified)||'';}
+function hasData(d){d=d||DATA;return Object.keys(d||{}).some(function(k){return Array.isArray(d[k])&&d[k].length;});}
+function unsaved(){if(!hasData())return false;var s=ls('llsync_bkhash');return !s||chash()!==s;}
+function markSaved(how){ls('llsync_bkhash',chash());ls('llsync_lastbackup',new Date().toISOString());ls('llsync_lasthow',how||'backup');paint();}
+function fmt(iso){if(!iso)return 'not known';var d=new Date(iso);if(isNaN(d))return 'not known';return d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'})+', '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'});}
+function p2(n){return String(n).padStart(2,'0');}
+function fileName(){var d=new Date();return 'Life-Legacy '+(me()||'Backup')+' '+d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())+' '+p2(d.getHours())+'h'+p2(d.getMinutes())+'.json';}
+function isMobile(){return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function json(){return JSON.stringify(buildExportData(),null,2);}
+function download(text,name){var b=new Blob([text],{type:'application/json'}),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=name;document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u)},4000);}
+function popup(html){var o=document.createElement('div');o.className='llf-ov';o.innerHTML='<div class="llf-box" role="dialog">'+html+'</div>';o.addEventListener('click',function(e){if(e.target===o)close(o);});document.body.appendChild(o);return o;}
+function close(o){if(o&&o.parentNode)o.parentNode.removeChild(o);}
+
+/* Who uses this device */
+function askWho(then){
+  var sug=me()||(typeof llWho==='function'?llWho():'');
+  var o=popup('<h3>Your name</h3><p>Your backups get your name and the date, so the newest one is easy to find. You only do this once on each device.</p><input class="llf-in" type="text" maxlength="30" value="'+esc(sug)+'" placeholder="For example: Sam"><div class="llf-btns"><button class="llf-b1" data-ok="1">Save</button><button class="llf-b3" data-x="1">Cancel</button></div>');
+  var inp=o.querySelector('.llf-in');setTimeout(function(){try{inp.focus();}catch(e){}},50);
+  function ok(){var n=(inp.value||'').replace(/[\\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,30);if(!n){inp.focus();return;}ls('llsync_me',n);close(o);paint();if(then)then();}
+  inp.addEventListener('keydown',function(e){if(e.key==='Enter')ok();});
+  o.addEventListener('click',function(e){if(!e.target.getAttribute)return;if(e.target.getAttribute('data-ok'))ok();else if(e.target.getAttribute('data-x'))close(o);});
+}function needWho(then){if(me())then();else askWho(then);}
+
+/* Backups always get a name and date, and are remembered */
+window.exportJSON=function(){var n=fileName();download(json(),n);markSaved();toast('Backup saved as "'+n+'". Keep it in your cloud folder (Google Drive, iCloud or OneDrive).','success');};
+window.shareBackup=function(){finish();};
+window.exportJSONChoose=function(){exportJSON();};
+
+/* FINISH: back up to your cloud folder */
+function finish(){needWho(function(){
+  try{saveData();}catch(e){}
+  var n=fileName(),text=json(),file=null;
+  try{file=new File([text],n,{type:'application/json'});}catch(e){}
+  if(isMobile()&&file&&navigator.canShare&&navigator.canShare({files:[file]})){
+    toast('In the list, choose Google Drive, Save to Files (iCloud) or OneDrive, then your Life & Legacy folder.','info');
+    navigator.share({files:[file],title:'Life & Legacy backup'}).then(function(){markSaved();done(true);}).catch(function(e){if(e&&e.name==='AbortError'){toast('Not saved yet. Tap Finish again when you are ready.','warning');}else{download(text,n);markSaved();done(false);}});
+  }else{
+    download(text,n);markSaved();done(false);
+  }
+});}
+function done(shared){
+  if(shared){toast('Backup saved. All done for today.','success');return;}
+  var o=popup('<h3>One last step</h3><p>Your backup <b>'+esc(fileName().replace(/ \d\dh\d\d\.json$/,''))+'</b> is in your <b>Downloads</b>.</p><p>Move it to your cloud folder, so you can open it on your other devices. Open yours:</p><div class="llf-btns"><button class="llf-b1" data-u="https://drive.google.com/drive/my-drive">Google Drive</button><button class="llf-b1" data-u="https://www.icloud.com/iclouddrive">iCloud Drive</button><button class="llf-b1" data-u="https://onedrive.live.com">OneDrive</button><button class="llf-b3" data-x="1">Done</button></div><p style="font-size:13px">Tip: make one folder called <b>Life &amp; Legacy</b> and keep every backup there. Keep the last few.</p>');
+  o.addEventListener('click',function(e){if(!e.target.getAttribute)return;var u=e.target.getAttribute('data-u');if(u){window.open(u,'_blank');close(o);}else if(e.target.getAttribute('data-x'))close(o);});
+}
+/* START: get the newest backup */
+function start(){needWho(function(){
+  toast('Choose the NEWEST Life-Legacy file in your cloud folder (look at the date in the name).','info');
+  document.getElementById('llsyncPick').click();
+});}
+
+/* Restore with a date check */
+window.importJSON=function(input){
+  var f=input.files&&input.files[0];input.value='';if(!f)return;
+  var r=new FileReader();
+  r.onload=function(e){var d;try{d=JSON.parse(e.target.result);}catch(err){toast('This is not a Life & Legacy backup file.','error');return;}
+    if(!d||(!d.meta&&!d.persons)){toast('This is not a Life & Legacy backup file.','error');return;}
+    check(d,f.name);};
+  r.readAsText(f);
+};
+function check(d,name){
+  var bm=(d.meta&&d.meta.lastModified)||'',dm=mod(),devHas=hasData(),msg,cls,label='Restore this backup';
+  if(!devHas){msg='This device is empty, so nothing will be lost.';cls='ok';}
+  else if(bm&&dm&&bm<dm){msg='STOP: this backup is OLDER than what is on this device. Restoring it will remove the newer information on this device.';cls='bad';label='Restore the older backup anyway';}
+  else if(bm&&dm&&bm===dm){msg='This backup is the same as this device. Nothing to do.';cls='ok';}
+  else if(unsaved()){msg='This backup is newer, but this device has changes that are not backed up yet. They will be replaced.';cls='mid';}
+  else{msg='This backup is newer than this device. Safe to restore.';cls='ok';}
+  var o=popup('<h3>Restore this backup?</h3><div class="llf-row"><span>File</span><b>'+esc(name)+'</b></div><div class="llf-row"><span>Backup last changed</span><b>'+fmt(bm)+'</b></div><div class="llf-row"><span>This device last changed</span><b>'+(devHas?fmt(dm):'empty')+'</b></div><div class="llf-msg '+cls+'">'+msg+'</div><div class="llf-btns">'+(cls==='ok'&&!(bm&&bm===dm)?'<button class="llf-b1" data-go="1">'+label+'</button>':'')+((cls!=='ok')&&devHas?'<button class="llf-b2" data-save="1">Back up this device first</button>':'')+(cls!=='ok'?'<button class="llf-b3" data-go="1">'+label+'</button>':'')+'<button class="llf-b3" data-x="1">Cancel</button></div>');
+  o.addEventListener('click',function(e){if(!e.target.getAttribute)return;
+    if(e.target.getAttribute('data-go')){close(o);apply(d);}
+    else if(e.target.getAttribute('data-save')){close(o);finish();}
+    else if(e.target.getAttribute('data-x')){close(o);}});
+}
+function apply(d){
+  delete d._license;var bm=d.meta&&d.meta.lastModified;
+  DATA=Object.assign(deepClone(DEFAULT_DATA),d);
+  try{saveData();}catch(e){}
+  if(bm){DATA.meta.lastModified=bm;try{localStorage.setItem(STORE_KEY,JSON.stringify(DATA));}catch(e){}}
+  remember();markSaved('restore');
+  try{buildDashboard();renderModule(currentModule);}catch(e){}
+  try{closeModal('backup');}catch(e){}
+  toast('Backup restored. You can start typing.','success');
+}
+
+/* The bar */
+function paint(){
+  var b=document.getElementById('llfBar');if(!b)return;
+  b.querySelector('.llf-who').textContent='👤 '+(me()||'Your name');
+  var s=b.querySelector('.llf-status'),fin=b.querySelector('.llf-fin'),last=ls('llsync_lastbackup');
+  if(unsaved()){s.className='llf-status warn';s.textContent='⚠️ Changes not backed up yet. Tap Finish when you are done.';fin.classList.add('pulse');}
+  else{s.className='llf-status';s.textContent=last?(ls('llsync_lasthow')==='restore'?'✅ Up to date from your backup: ':'✅ Backed up: ')+fmt(last):'Tap Start before you type, and Finish when you are done.';fin.classList.remove('pulse');}
+}
+function addBar(){
+  try{if(!ls('llsync_hash')&&typeof DATA!=="undefined"&&DATA&&DATA.meta)remember();}catch(e){}
+  var main=document.querySelector('#app-shell .app-main');if(!main||document.getElementById('llfBar'))return;
+  var b=document.createElement('div');b.className='llf-bar';b.id='llfBar';
+  b.innerHTML='<button class="llf-who" type="button" title="Your name, used in backup file names"></button><span class="llf-status"></span><button class="llf-go" type="button" title="Get your newest backup before you type">▶️ Start</button><button class="llf-go llf-fin" type="button" title="Back up to your cloud folder when you are done">✔️ Finish</button>';
+  main.insertBefore(b,main.firstChild);
+  b.querySelector('.llf-who').onclick=function(){askWho();};
+  b.querySelectorAll('.llf-go')[0].onclick=start;
+  b.querySelector('.llf-fin').onclick=finish;
+  paint();
+}
+/* Only a real change counts: the app also saves when the page closes, which must not change the "last changed" time */
+function chash(){var o={};Object.keys(DATA||{}).forEach(function(k){if(k!=='meta')o[k]=DATA[k];});var s=JSON.stringify(o),h=5381;for(var i=0;i<s.length;i++){h=((h<<5)+h+s.charCodeAt(i))|0;}return String(h)+':'+s.length;}
+function remember(){ls('llsync_hash',chash());ls('llsync_mod',mod());}
+var _save=window.saveData;if(typeof _save==='function'){window.saveData=function(){
+  var same=ls('llsync_hash')&&chash()===ls('llsync_hash'),keep=ls('llsync_mod');
+  var r=_save.apply(this,arguments);
+  if(same&&keep&&DATA.meta){DATA.meta.lastModified=keep;try{localStorage.setItem(STORE_KEY,JSON.stringify(DATA));}catch(e){}}
+  else{remember();}
+  setTimeout(paint,0);return r;};}
+window.addEventListener('beforeunload',function(e){if(unsaved()){e.preventDefault();e.returnValue='';}});
+window.addEventListener('storage',function(){setTimeout(paint,0);});
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',addBar);else addBar();
+window.llsyncStart=start;window.llsyncFinish=finish;
+})();
+</script>
 </body></html>
